@@ -87,7 +87,24 @@
   }
 
   .caption strong {
-    display:block;
+/* Smooth reveal animation */
+.caption {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: all 0.45s ease;
+}
+
+/* When slide has class "playing", caption appears */
+.playing .caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+   .playing .caption {
+  opacity: 1;
+  transform: translateY(0);
+} 
+   display:block;
     font-size:26px;
     margin-bottom:6px;
   }
@@ -229,18 +246,52 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "ArrowDown") goToSlide(current + 1);
   });
 
-  // Like button
+  // ❤️ SCROLL FIX — debounce wheel input (critical)
+  let wheelLock = false;
+  feed.addEventListener("wheel", e => {
+    if (wheelLock) return;
+
+    wheelLock = true;
+    setTimeout(() => wheelLock = false, 600);
+
+    if (e.deltaY > 0) goToSlide(current + 1);
+    else goToSlide(current - 1);
+
+    e.preventDefault();
+  });
+
+  // ❤️ TOUCH FIX — mobile swipe
+  let startY = 0;
+  feed.addEventListener("touchstart", e => startY = e.touches[0].clientY);
+  feed.addEventListener("touchend", e => {
+    const diff = startY - e.changedTouches[0].clientY;
+    if (Math.abs(diff) > 70) {
+      if (diff > 0) goToSlide(current + 1);
+      else goToSlide(current - 1);
+    }
+  });
+
+  // ❤️ LIKE BUTTON
   document.querySelectorAll(".heart").forEach(btn => {
     btn.onclick = () => {
       if (btn.classList.contains("liked")) return;
       btn.classList.add("liked");
       let num = btn.querySelector("span");
-      let val = parseFloat(num.textContent.replace("K", ""));
+      let val = parseFloat(num.textContent.replace("K",""));
       num.textContent = (val + 0.1).toFixed(1) + "K";
     };
   });
+ // ❤️ PLAY BUTTON — reveal caption when video placeholder is clicked
+document.querySelectorAll(".video").forEach((videoBox, index) => {
+  videoBox.addEventListener("click", () => {
+    slides[index].classList.add("playing");
+    videoBox.style.opacity = "0.15"; // optional visual effect
+  });
+});
+
 });
 </script>
+
 
 </body>
 </html>
