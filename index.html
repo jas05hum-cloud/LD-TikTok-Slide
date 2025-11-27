@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>L&D TikTok Slide</title>
+
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#000;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:-apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    overflow:hidden;
+    color:#fff;
+  }
+
+  .wrapper {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+
+  /* Phone body */
+  .phone {
+    width:380px;
+    height:820px;
+    position:relative;
+  }
+
+  /* Built-in phone frame using SVG */
+  .frame {
+    position:absolute;
+    inset:0;
+    z-index:10;
+    pointer-events:none;
+  }
+
+  .screen {
+    position:absolute;
+    top:4.2%;
+    left:50%;
+    transform:translateX(-50%);
+    width:88.5%;
+    height:91.6%;
+    background:#000;
+    border-radius:42px;
+    overflow:hidden;
+    z-index:5;
+  }
+
+  .feed {
+    height:300%;  /* 3 slides */
+    display:flex;
+    flex-direction:column;
+    transition:transform 0.4s ease;
+  }
+
+  .slide {
+    height:100%;
+    padding:20px 16px 80px;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .header {
+    text-align:center;
+    font-size:18px;
+    font-weight:700;
+    margin-bottom:8px;
+  }
+
+  .video {
+    flex:1;
+    border-radius:12px;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:75px;
+    opacity:0.3;
+  }
+
+  .caption strong {
+    display:block;
+    font-size:26px;
+    margin-bottom:6px;
+  }
+
+  .actions {
+    position:absolute;
+    right:14px;
+    bottom:80px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+    z-index:20;
+  }
+
+  .btn {
+    width:54px;
+    height:54px;
+    background:rgba(255,255,255,0.15);
+    border-radius:50%;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    font-size:26px;
+    cursor:pointer;
+    transition:0.2s;
+  }
+
+  .btn:hover { transform:scale(1.1); }
+  .btn.liked { color:#ff0050; animation:heart 0.5s; }
+
+  @keyframes heart {
+    0% { transform:scale(1); }
+    50% { transform:scale(1.4); }
+    100% { transform:scale(1); }
+  }
+
+  .nav {
+    display:flex;
+    gap:12px;
+  }
+
+  .nav button {
+    background:#222;
+    border:1px solid #555;
+    padding:8px 18px;
+    border-radius:20px;
+    color:#fff;
+    cursor:pointer;
+  }
+
+  .nav button:hover {
+    background:#444;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <div class="phone">
+    <!-- Inline SVG phone frame (requires no external file) -->
+    <svg class="frame" viewBox="0 0 400 820">
+      <rect x="5" y="5" width="390" height="810" rx="55" stroke="#444" fill="none" stroke-width="10"/>
+    </svg>
+
+    <div class="screen">
+      <div class="feed" id="feed">
+
+        <!-- Slide 1 -->
+        <div class="slide">
+          <div class="header">For You</div>
+          <div class="video" style="background:linear-gradient(135deg,#667eea,#764ba2);">▶</div>
+          <div class="caption">
+            <strong>Hook</strong>
+            A strong hook grabs attention in the first 3–5 seconds.
+          </div>
+          <div class="actions">
+            <div class="btn heart"><div>♥</div><span>24.8K</span></div>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide">
+          <div class="header">For You</div>
+          <div class="video" style="background:linear-gradient(135deg,#f093fb,#f5576c);">▶</div>
+          <div class="caption">
+            <strong>Visuals</strong>
+            Clean, bold visuals improve learner engagement.
+          </div>
+          <div class="actions">
+            <div class="btn heart"><div>♥</div><span>31.2K</span></div>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide">
+          <div class="header">For You</div>
+          <div class="video" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">▶</div>
+          <div class="caption">
+            <strong>Audio</strong>
+            Clear audio keeps viewers from scrolling away.
+          </div>
+          <div class="actions">
+            <div class="btn heart"><div>♥</div><span>19.7K</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual controls for desktop / LMS -->
+  <div class="nav">
+    <button id="upBtn">↑ Slide</button>
+    <button id="downBtn">↓ Slide</button>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const feed = document.getElementById("feed");
+  const slides = document.querySelectorAll(".slide");
+  let current = 0;
+
+  function goToSlide(n) {
+    current = Math.max(0, Math.min(n, slides.length - 1));
+    feed.style.transform = `translateY(-${current * 100}%)`;
+  }
+
+  // Buttons
+  document.getElementById("upBtn").onclick = () => goToSlide(current - 1);
+  document.getElementById("downBtn").onclick = () => goToSlide(current + 1);
+
+  // Keyboard navigation
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp") goToSlide(current - 1);
+    if (e.key === "ArrowDown") goToSlide(current + 1);
+  });
+
+  // Like button
+  document.querySelectorAll(".heart").forEach(btn => {
+    btn.onclick = () => {
+      if (btn.classList.contains("liked")) return;
+      btn.classList.add("liked");
+      let num = btn.querySelector("span");
+      let val = parseFloat(num.textContent.replace("K", ""));
+      num.textContent = (val + 0.1).toFixed(1) + "K";
+    };
+  });
+});
+</script>
+
+</body>
+</html>
